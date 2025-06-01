@@ -25,24 +25,38 @@
 - [Contributing](#contributing)
 
 ## What It Does  
-Kalinetra is a comprehensive reconnaissance tool that automates security assessment workflows:  
-- **Subdomain Discovery** - Find all subdomains using multiple sources
-- **Live Host Detection** - Identify active services and technologies  
-- **URL Crawling** - Discover hidden endpoints and sensitive paths
-- **File Analysis** - Download and analyze JavaScript files for secrets
-- **Secret Detection** - Find API keys, tokens, credentials, and sensitive data
-- **Comprehensive Reporting** - Generate detailed reports with statistics
+Kalinetra is a comprehensive reconnaissance tool that automates security assessment workflows in 4 phases:  
+
+### Phase 1: Subdomain Discovery
+- Uses **Subfinder** to enumerate subdomains from multiple sources
+- Discovers hidden and forgotten subdomains
+
+### Phase 2: Live Host Detection  
+- Uses **HTTPX** to identify active hosts and services
+- Configurable threading, timeouts, and SSL verification
+- Filters out inactive targets for efficient scanning
+
+### Phase 3: URL Discovery
+- **Waybackurls**: Discovers historical URLs from Wayback Machine
+- **Katana**: Active crawling of live hosts for current endpoints
+- Intelligent filtering and deduplication of discovered URLs
+
+### Phase 4: File Analysis & Secret Detection
+- Downloads JavaScript files and sensitive content
+- Analyzes content using 20+ secret detection patterns
+- Identifies API keys, tokens, credentials, and sensitive data
+- Advanced false positive filtering
 
 Built with enterprise security standards and modern Go practices.  
 
 ## Key Features
-- 🚀 **High Performance** - Multi-threaded scanning with configurable concurrency
+- 🚀 **High Performance** - Multi-threaded scanning with configurable concurrency (1-200 threads)
 - 🔒 **Security First** - Input validation, file size limits, and secure defaults
 - 📊 **Comprehensive Reporting** - Detailed statistics and structured output
-- 🛡️ **Advanced Secret Detection** - Enhanced patterns for modern tokens and APIs
+- 🛡️ **Advanced Secret Detection** - 20+ patterns for modern tokens and APIs with false positive filtering
 - ⚙️ **Highly Configurable** - 15+ command-line flags for fine-tuning
-- 🧪 **Production Ready** - Comprehensive error handling and logging
-- ✅ **Fully Tested** - Complete test suite with benchmarks
+- 🧪 **Production Ready** - Comprehensive error handling, logging, and graceful shutdown
+- ✅ **Well Tested** - Test suite with unit tests and benchmarks
 
 ---
 
@@ -69,7 +83,7 @@ sudo mv kalinetra /usr/local/bin/
 ### Prerequisites
 Ensure you have Go 1.24+ and required tools installed:
 ```bash
-# Check Go version
+# Check Go version (minimum 1.24.0 required)
 go version
 
 # Install core reconnaissance tools
@@ -174,7 +188,6 @@ kalinetra \
 |------|-------------|  
 | `-help` | Show help message and exit |  
 | `-version` | Display version information |  
-| `-config` | Load configuration from file |  
 
 ---
 
@@ -186,21 +199,21 @@ output/
 │   └── domain.com_file2.js
 ├── temp/                   # Temporary processing files (cleaned unless -keep-temp)
 │   ├── subdomains.txt
-│   ├── live_hosts.txt
-│   └── crawled_urls.txt
+│   ├── live_hosts.txt      # Active hosts from HTTPX
+│   ├── wayback_urls.txt    # URLs from Wayback Machine
+│   ├── katana_urls.txt     # URLs from Katana crawler
+│   └── all_urls.txt        # Combined and filtered URLs
 ├── report/                 # Analysis results and reports
 │   ├── secrets.txt         # Discovered secrets and credentials
-│   ├── report.json         # Comprehensive JSON report with statistics
-│   └── summary.txt         # Human-readable summary
+│   └── summary.txt         # Human-readable summary report
 ├── logs/                   # Detailed logging
 │   └── kalinetra.log       # Complete operation log
 └── juicy_urls.txt          # High-value endpoints and sensitive URLs
 ```
 
 ### Report Contents
-- **secrets.txt**: API keys, tokens, credentials, database strings
-- **report.json**: Structured data with statistics, timings, and findings
-- **summary.txt**: Executive summary with key metrics
+- **secrets.txt**: API keys, tokens, credentials, database strings with source URLs
+- **summary.txt**: Executive summary with statistics, configuration, and scan duration
 - **juicy_urls.txt**: Admin panels, config files, sensitive endpoints
 
 ---
@@ -214,12 +227,16 @@ output/
 - **Size Limits**: Configurable file size limits to prevent resource exhaustion
 
 ### Enhanced Secret Detection
-Kalinetra detects a wide range of sensitive information:
-- **API Keys**: AWS, Google Cloud, Azure, GitHub, Slack, etc.
-- **Authentication**: JWT tokens, OAuth tokens, session cookies
-- **Database**: Connection strings, credentials, MongoDB URIs
-- **Infrastructure**: Docker configs, Kubernetes secrets, SSH keys
-- **Custom Patterns**: Easily extensible regex patterns
+Kalinetra detects 20+ types of sensitive information including:
+- **Cloud Providers**: AWS Access Keys, Google API Keys, Azure Client Secrets
+- **Version Control**: GitHub tokens (Personal, OAuth, App tokens)
+- **Communication**: Slack tokens/webhooks, Discord webhooks
+- **Authentication**: JWT tokens, API keys (generic patterns)
+- **Payment**: Stripe keys, Mailgun API keys
+- **Database**: MongoDB URIs, Redis URLs, generic database connection strings
+- **Infrastructure**: Docker configs, Kubernetes secrets, SSH private keys
+- **Messaging**: Twilio Auth tokens, SendGrid API keys
+- **Advanced Filtering**: False positive detection and validation
 
 ### Security Controls
 - **Rate Limiting**: Configurable request throttling
@@ -247,21 +264,26 @@ go test -cover
 
 ### Test Coverage
 - ✅ Domain validation and sanitization
-- ✅ URL validation and filtering  
-- ✅ Configuration validation
-- ✅ File operations and directory management
-- ✅ Logging and error handling
-- ✅ Context timeout handling
-- ✅ Performance benchmarks
+- ✅ URL validation and filtering (including security checks)
+- ✅ Secret detection patterns and validation
+- ✅ Juicy URL identification
+- ✅ Filename sanitization
+- ✅ Version and author constants
+- ✅ Performance benchmarks for secret detection and URL analysis
 
 ---
 
 ## Important Notes  
 
 ### Prerequisites
-- **Go 1.21+**: Required for building and running
+- **Go 1.24+**: Required for building and running (as specified in go.mod)
 - **External Tools**: Subfinder, HTTPX, Waybackurls, and Katana must be in PATH
 - **Permissions**: Ensure tools have proper execution permissions
+
+### Dependencies
+The tool uses the following Go modules:
+- `github.com/fatih/color v1.18.0` - Colored terminal output
+- `golang.org/x/time v0.11.0` - Rate limiting functionality
 
 ### Legal & Ethical Use
 ⚠️ **IMPORTANT**: Only scan targets you own or have explicit written permission to test. Unauthorized scanning may violate laws and terms of service.
@@ -272,9 +294,9 @@ go test -cover
 - **Rate Limiting**: Respect target servers with appropriate rate limits
 
 ### Customization
-- **Secret Patterns**: Modify detection patterns in `kalinetra.go`
-- **Juicy URLs**: Customize endpoint patterns for your environment
-- **Output Format**: Extend reporting functionality as needed
+- **Secret Patterns**: Modify detection patterns in `cmd/kalinetra/main.go` (secretPatterns variable)
+- **Juicy URLs**: Customize endpoint patterns in `cmd/kalinetra/main.go` (juicyPatterns variable)
+- **Output Format**: Extend reporting functionality in the `generateReport()` function
 
 ---
 

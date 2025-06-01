@@ -10,6 +10,11 @@ import (
 	"path/filepath"
 )
 
+const (
+	Version = "1.2.0"
+	Author  = "S13ND3R"
+)
+
 func main() {
 	// Print compatibility notice
 	fmt.Println("Note: This is a compatibility wrapper. For the full version, install:")
