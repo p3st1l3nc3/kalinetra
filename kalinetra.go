@@ -16,21 +16,39 @@ func main() {
 	fmt.Println("go install github.com/S13ND3R/kalinetra/cmd/kalinetra@latest")
 	fmt.Println()
 
-	// Try to find and execute the kalinetra command
-	kalinetraCmd, err := exec.LookPath("kalinetra")
+	// Get the current executable path to avoid infinite recursion
+	currentExec, err := os.Executable()
 	if err != nil {
-		// If not found in PATH, try to find it relative to this binary
-		execPath, err := os.Executable()
-		if err == nil {
-			kalinetraCmd = filepath.Join(filepath.Dir(execPath), "kalinetra")
-			if _, err := os.Stat(kalinetraCmd); err != nil {
-				kalinetraCmd = ""
+		fmt.Println("Error: Could not determine current executable path")
+		os.Exit(1)
+	}
+	currentExec, _ = filepath.EvalSymlinks(currentExec)
+
+	// Try to find the kalinetra command, but avoid calling ourselves
+	var kalinetraCmd string
+	
+	// First try to find in PATH, excluding our own executable
+	if path, err := exec.LookPath("kalinetra"); err == nil {
+		if absPath, err := filepath.Abs(path); err == nil {
+			if absPath != currentExec {
+				kalinetraCmd = path
+			}
+		}
+	}
+
+	// If not found in PATH or it's ourselves, try relative to this binary
+	if kalinetraCmd == "" {
+		execDir := filepath.Dir(currentExec)
+		candidatePath := filepath.Join(execDir, "kalinetra")
+		if candidatePath != currentExec {
+			if _, err := os.Stat(candidatePath); err == nil {
+				kalinetraCmd = candidatePath
 			}
 		}
 	}
 
 	if kalinetraCmd == "" {
-		fmt.Println("Error: Could not execute kalinetra command.")
+		fmt.Println("Error: Could not find kalinetra command.")
 		fmt.Println("Please install the full version with:")
 		fmt.Println("go install github.com/S13ND3R/kalinetra/cmd/kalinetra@latest")
 		os.Exit(1)
