@@ -40,7 +40,18 @@ func TestVersion(t *testing.T) {
 		t.Error("Version constant should not be empty")
 	}
 	
-	if Version != "1.1.0" {
-		t.Errorf("Expected version 1.1.0, got %s", Version)
+	if Version != "1.2.0" {
+		t.Errorf("Expected version 1.2.0, got %s", Version)
+	}
+}
+
+// TestAuthor tests that author constant is defined
+func TestAuthor(t *testing.T) {
+	if Author == "" {
+		t.Error("Author constant should not be empty")
+	}
+	
+	if Author != "S13ND3R" {
+		t.Errorf("Expected author S13ND3R, got %s", Author)
 	}
 }
