@@ -1,7 +1,7 @@
 # Kalinetra: Yet Another Automated Reconnaissance Tool  
 **Practical Security Scanning Without the Fluff**  
 
-```
+```text
  __           .__  .__               __                 
 |  | _______  |  | |__| ____   _____/  |_____________   
 |  |/ /\__  \ |  | |  |/    \_/ __ \   __\_  __ \__  \  
@@ -9,6 +9,15 @@
 |__|_ \(____  /____/__|___|  /\___  >__|  |__|  (____  /
      \/     \/             \/     \/                 \/ 
 ```
+
+## Table of Contents
+- [What It Does](#what-it-does)
+- [Installation](#installation)
+- [Usage Examples](#usage-examples)
+- [Command Reference](#command-reference)
+- [Output Files](#output-files)
+- [Important Notes](#important-notes)
+- [Contributing](#contributing)
 
 ## What It Does  
 Kalinetra automates reconnaissance tasks to find:  
@@ -33,7 +42,7 @@ go install -v github.com/projectdiscovery/katana/cmd/katana@latest
 
 2. **Install Kalinetra**:  
 ```bash
-git clone https://github.com/s13nd3r/kalinetra.git
+git clone https://github.com/S13ND3R/kalinetra.git
 cd kalinetra
 go build -o kalinetra kalinetra.go
 sudo mv kalinetra /usr/local/bin/
@@ -87,28 +96,24 @@ kalinetra -rate-limit 2 -timeout 20 monitored-site.com
 ---
 
 ## Output Files  
-```bash
+```text
 output/
 ├── downloads/       # Downloaded sensitive files
 ├── report/
 │   ├── log.txt      # Operation log
-│   ├── report.json # All findings
-│   └── secrets.txt # Found credentials
-└── juicy_urls.txt  # Critical URLs
+│   ├── report.json  # All findings
+│   └── secrets.txt  # Found credentials
+└── juicy_urls.txt   # Critical URLs
 ```
 
 ---
 
 ## Important Notes  
 1. **Required Tools**: Subfinder, HTTPX, Waybackurls, and Katana must be in PATH  
-2. **Legal Use**: Only scan authorized targets  
-3. **Customization**: Modify `juicyPatterns` in source for custom detection  
+2. **Legal Use**: Only scan authorized targets you own or have explicit permission to test  
+3. **Customization**: Modify `juicyPatterns` in [kalinetra.go](kalinetra.go) for custom detection patterns  
 
-```
- __           .__  .__               __                 
-|  | _______  |  | |__| ____   _____/  |_____________   
-|  |/ /\__  \ |  | |  |/    \_/ __ \   __\_  __ \__  \  
-|    <  / __ \|  |_|  |   |  \  ___/|  |  |  | \/ __ \_
-|__|_ \(____  /____/__|___|  /\___  >__|  |__|  (____  /
-     \/     \/             \/     \/                 \/ 
-```
+---
+
+## Contributing
+Found a bug or want to add a feature? Feel free to open an issue or submit a pull request. We welcome contributions that make Kalinetra more effective and user-friendly!
