@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	Version = "1.2.0"
+	Version = "2.0.0"
 	Author  = "S13ND3R"
 )
 
@@ -31,7 +31,7 @@ func main() {
 
 	// Try to find the kalinetra command, but avoid calling ourselves
 	var kalinetraCmd string
-	
+
 	// First try to find in PATH, excluding our own executable
 	if path, err := exec.LookPath("kalinetra"); err == nil {
 		if absPath, err := filepath.Abs(path); err == nil {

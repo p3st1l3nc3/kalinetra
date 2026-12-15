@@ -10,7 +10,7 @@
      \/     \/             \/     \/                 \/ 
 ```
 
-**Version 1.2.0** - *Production Ready*
+**Version 2.0.0** - *Production Ready*
 
 ## Table of Contents
 - [What It Does](#what-it-does)
@@ -155,10 +155,11 @@ kalinetra \
 | Flag | Default | Description |  
 |------|---------|-------------|  
 | `-output` | `output` | Output directory for all results |  
-| `-threads` | `50` | Number of concurrent threads (1-200) |  
-| `-timeout` | `30` | HTTP timeout in seconds (5-300) |  
-| `-rate-limit` | `5` | HTTP requests per second (1-100) |  
+| `-threads` | `50` | Number of concurrent threads (1-500) |  
+| `-timeout` | `30` | HTTP timeout in seconds (5-600) |  
+| `-rate-limit` | `5` | HTTP requests per second (1-1000) |  
 | `-retry-max` | `3` | Maximum HTTP request retries (1-10) |  
+| `-crawl-depth` | `3` | Maximum crawl depth for Katana (1-20) |  
 
 ### Analysis Control
 | Flag | Default | Description |  
@@ -173,7 +174,7 @@ kalinetra \
 |------|---------|-------------|  
 | `-insecure` | `false` | Skip SSL certificate verification |  
 | `-follow-redirects` | `true` | Follow HTTP redirects |  
-| `-user-agent` | `Kalinetra/1.2.0` | Custom User-Agent string |  
+| `-user-agent` | `Kalinetra/2.0.0` | Custom User-Agent string |  
 
 ### Logging & Output
 | Flag | Default | Description |  
@@ -205,15 +206,17 @@ output/
 │   └── all_urls.txt        # Combined and filtered URLs
 ├── report/                 # Analysis results and reports
 │   ├── secrets.txt         # Discovered secrets and credentials
-│   └── summary.txt         # Human-readable summary report
+│   ├── secrets.json        # Discovered secrets, one JSON record per line
+│   ├── summary.txt         # Human-readable summary report
+│   └── summary.json        # Machine-readable summary report
 ├── logs/                   # Detailed logging
 │   └── kalinetra.log       # Complete operation log
 └── juicy_urls.txt          # High-value endpoints and sensitive URLs
 ```
 
 ### Report Contents
-- **secrets.txt**: API keys, tokens, credentials, database strings with source URLs
-- **summary.txt**: Executive summary with statistics, configuration, and scan duration
+- **secrets.txt / secrets.json**: API keys, tokens, credentials, database strings with source URLs
+- **summary.txt / summary.json**: Executive summary with statistics, configuration, and scan duration (JSON is CI/automation-friendly)
 - **juicy_urls.txt**: Admin panels, config files, sensitive endpoints
 
 ---
@@ -222,21 +225,23 @@ output/
 
 ### Input Validation & Sanitization
 - **Domain Validation**: Strict RFC-compliant domain checking
-- **URL Filtering**: Blocks localhost, private IPs, and malformed URLs
+- **URL Filtering**: Blocks localhost, loopback, RFC1918, CGNAT, link-local, multicast, IPv6 ULA, and cloud metadata addresses
+- **Scope Enforcement**: Crawled URLs are restricted to the target domain and its subdomains
 - **File Sanitization**: Safe filename generation and path traversal prevention
 - **Size Limits**: Configurable file size limits to prevent resource exhaustion
 
 ### Enhanced Secret Detection
-Kalinetra detects 20+ types of sensitive information including:
-- **Cloud Providers**: AWS Access Keys, Google API Keys, Azure Client Secrets
-- **Version Control**: GitHub tokens (Personal, OAuth, App tokens)
-- **Communication**: Slack tokens/webhooks, Discord webhooks
-- **Authentication**: JWT tokens, API keys (generic patterns)
-- **Payment**: Stripe keys, Mailgun API keys
-- **Database**: MongoDB URIs, Redis URLs, generic database connection strings
-- **Infrastructure**: Docker configs, Kubernetes secrets, SSH private keys
-- **Messaging**: Twilio Auth tokens, SendGrid API keys
-- **Advanced Filtering**: False positive detection and validation
+Kalinetra detects 50+ types of sensitive information including:
+- **Cloud Providers**: AWS Access/Secret/Session Keys, Google API Keys & OAuth, Azure Client Secrets & Connection Strings, Cloudflare, Heroku
+- **Version Control**: GitHub tokens (PAT, fine-grained PAT, OAuth, App, refresh), GitLab PATs, Travis CI
+- **AI Services**: OpenAI (project & legacy), Anthropic, Groq, xAI, Perplexity, Mistral, Hugging Face, Databricks
+- **Communication**: Slack tokens/webhooks, Discord webhooks & bot tokens, Telegram bot tokens, Twilio
+- **Payment & Commerce**: Stripe (live/test/publishable), Shopify, Square
+- **Email & Delivery**: SendGrid, Mailgun, Postmark, Mailchimp, Sendinblue
+- **Database**: MongoDB URIs, Redis URLs, Postgres/MySQL/MSSQL/AMQP connection strings with credentials
+- **Infrastructure**: Docker configs, Kubernetes secrets, SSH private keys, Firebase URLs
+- **Packages & SaaS**: npm, PyPI, Grafana, Linear, Notion, Airtable, Mapbox
+- **Advanced Filtering**: Entropy analysis, per-type validation, and false positive detection
 
 ### Security Controls
 - **Rate Limiting**: Configurable request throttling
@@ -269,7 +274,9 @@ go test -cover
 - ✅ Juicy URL identification
 - ✅ Filename sanitization
 - ✅ Version and author constants
-- ✅ Performance benchmarks for secret detection and URL analysis
+- ✅ Secret report writing under concurrent load (race-detector verified)
+- ✅ JSON and text report generation
+- ✅ End-to-end fetch-and-detect flow against a local HTTP test server
 
 ---
 
